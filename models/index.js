@@ -13,6 +13,9 @@ const  pg = require('pg');
 let sequelize;
 if (config.use_env_variable) {
   const connectionUrl = process.env[config.use_env_variable];
+  if (!connectionUrl) {
+    throw new Error("Environment variable postgres_URL is required");
+  }
 
   const url = new URL(connectionUrl);
 
@@ -30,6 +33,9 @@ if (config.use_env_variable) {
     }
   });
 } else {
+  if (!config.database || !config.username || !config.password) {
+    throw new Error("Database environment variables are incomplete: DB_USER, DB_PASSWORD, and DB_DATABASE are required");
+  }
   sequelize = new Sequelize(config.database, config.username, config.password, config);
 }
 
